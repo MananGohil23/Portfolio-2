@@ -63,9 +63,9 @@ export const projects = [
     images: ['/edudash1.png', '/edudash2.png', '/edudash3.png', '/edudash4.png', '/edudash5.png', '/edudash6.png'],
     live: 'https://edu-dash-anb2.vercel.app/',
     repo: 'https://github.com/MananGohil23/EduDash.git',
-    tags: ['React 19', 'Node.js', 'Express', 'MongoDB', 'JWT', 'REST APIs'],
+    tags: ['React', 'Node.js', 'Express', 'MongoDB', 'JWT', 'REST APIs'],
     points: [
-      'Built a full-stack student academic dashboard using React 19, Node.js/Express and MongoDB.',
+      'Built a full-stack student academic dashboard using React, Node.js/Express and MongoDB.',
       'Developed a PDF attendance parser pipeline for automated attendance tracking.',
       'Integrated the YouTube API for in-app lecture access.',
       'Implemented JWT-based authentication for secure user sessions.',
@@ -155,13 +155,13 @@ export const education = [
 
 export const skillGroups = [
   { label: 'Languages', accent: 'coral', items: ['Python', 'Java', 'C/C++', 'JavaScript'] },
-  { label: 'Web Development', accent: 'cobalt', items: ['HTML', 'CSS'] },
+  { label: 'Web Development', accent: 'cobalt', items: ['HTML', 'CSS', 'React', 'Node.js', 'Next.js'] },
   {
     label: 'Core Concepts',
     accent: 'teal',
     items: ['Data Structures', 'Pandas', 'NumPy', 'Basic Machine Learning', 'APIs'],
   },
-  { label: 'Tools', accent: 'mustard', items: ['Git (basics)', 'VS Code'] },
+  { label: 'Tools', accent: 'mustard', items: ['Git (Version Control)', 'VS Code'] },
   {
     label: 'Soft Skills',
     accent: 'plum',
@@ -172,8 +172,9 @@ export const skillGroups = [
 export const marqueeSkills = [
   'Python',
   'JavaScript',
-  'React 19',
+  'React',
   'Node.js',
+  'Next.js',
   'MongoDB',
   'Pandas',
   'NumPy',
