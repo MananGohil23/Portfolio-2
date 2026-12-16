@@ -19,7 +19,10 @@ function ProjectCard({ project, index }) {
   const accent = ACCENT[project.accent] ?? ACCENT.coral
   const flip = index % 2 === 1
   const images = Array.isArray(project.images)
-    ? project.images.filter((src) => typeof src === 'string' && !src.startsWith(TODO))
+    ? project.images.filter((image) => {
+        const key = typeof image === 'string' ? image : image?.name
+        return typeof key === 'string' && !key.startsWith(TODO)
+      })
     : []
 
   return (

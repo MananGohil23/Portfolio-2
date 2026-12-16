@@ -22,6 +22,16 @@
         } catch (e) {}
       })()
     </script>
+    <!-- LCP portrait: start fetching the AVIF variant before React mounts -->
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      href="/images/MananGohil-768.avif"
+      imagesrcset="/images/MananGohil-480.avif 480w, /images/MananGohil-768.avif 768w, /images/MananGohil-1000.avif 1000w"
+      imagesizes="(max-width: 420px) calc(100vw - 2rem), 384px"
+      fetchpriority="high"
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

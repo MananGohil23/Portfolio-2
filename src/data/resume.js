@@ -16,6 +16,18 @@ export const TODO = 'TODO'
 const isPlaceholder = (value) => value === TODO || (typeof value === 'string' && value.startsWith(TODO))
 export { isPlaceholder }
 
+/**
+ * Image descriptors point at the pre-generated AVIF/WebP variants in
+ * `public/images/` (`<name>-<width>.avif|webp`). `widths` lists the variants
+ * that exist on disk; see ResponsiveImage.jsx.
+ */
+const shot = (name, width = 1917, height = 1078) => ({
+  name,
+  width,
+  height,
+  widths: [640, 1024, 1600],
+})
+
 export const profile = {
   name: 'Manan Gohil',
   initials: 'MG',
@@ -24,7 +36,7 @@ export const profile = {
   location: 'Mumbai, Maharashtra',
   tagline: 'AI, data & the web — built to be used.',
   role: 'Computer Science (Data Science) student',
-  photo: '/MananGohil.jpg',
+  photo: { name: 'MananGohil', width: 1000, height: 1250, widths: [480, 768, 1000] },
   resumeFile: '/Manan_Gohil_Resume.pdf',
   available: 'Open to internships',
   bio: [
@@ -60,7 +72,14 @@ export const projects = [
     context: 'Personal Project',
     accent: 'mustard',
     year: '2026',
-    images: ['/edudash1.png', '/edudash2.png', '/edudash3.png', '/edudash4.png', '/edudash5.png', '/edudash6.png'],
+    images: [
+      shot('edudash1'),
+      shot('edudash2'),
+      shot('edudash3'),
+      shot('edudash4'),
+      shot('edudash5'),
+      shot('edudash6'),
+    ],
     live: 'https://edu-dash-anb2.vercel.app/',
     repo: 'https://github.com/MananGohil23/EduDash.git',
     tags: ['React', 'Node.js', 'Express', 'MongoDB', 'JWT', 'REST APIs'],
@@ -78,7 +97,12 @@ export const projects = [
     context: 'TechnoVate, D.Y. Patil University',
     accent: 'coral',
     year: '2025',
-    images: ['/sugar1.png', '/sugar2.png', '/sugar3.png', '/sugar4.png'],
+    images: [
+      shot('sugar1', 1897, 1078),
+      shot('sugar2', 1918, 1078),
+      shot('sugar3', 1892, 1078),
+      shot('sugar4', 1896, 1078),
+    ],
     live: 'https://sugar-care-diabetes.vercel.app/',
     repo: 'https://github.com/MananGohil23/SugarCareDiabetes.git',
     tags: ['Python', 'Machine Learning', 'Chatbot', 'HTML/CSS', 'JavaScript'],
@@ -96,7 +120,7 @@ export const projects = [
     context: 'DJSCE eXpress',
     accent: 'cobalt',
     year: '2026',
-    images: ['/express1.png', '/express2.png'],
+    images: [shot('express1', 1917, 911), shot('express2')],
     live: 'https://www.djscexpress.com/previous-events',
     tags: ['Frontend', 'HTML', 'CSS', 'JavaScript', 'Collaboration'],
     points: [

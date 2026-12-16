@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import ResponsiveImage from './ResponsiveImage'
 import Sticker from './Sticker'
 
 const DOT = {
@@ -18,7 +19,16 @@ const DOT = {
  *  - accent:  accent colour key for the active dot
  *  - autoplay / interval: auto-advance, paused on hover & focus
  */
-export default function Carousel({ images, alt = 'Project screenshot', accent = 'coral', autoplay = true, interval = 5000 }) {
+const DEFAULT_SIZES = '(min-width: 1200px) 1096px, (min-width: 640px) calc(100vw - 6.5rem), calc(100vw - 4.5rem)'
+
+export default function Carousel({
+  images,
+  alt = 'Project screenshot',
+  accent = 'coral',
+  autoplay = true,
+  interval = 5000,
+  sizes = DEFAULT_SIZES,
+}) {
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const dragX = useRef(null)
@@ -75,18 +85,21 @@ export default function Carousel({ images, alt = 'Project screenshot', accent = 
         className="flex h-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
         style={{ transform: `translateX(-${index * 100}%)` }}
       >
-        {images.map((src, i) => (
-          <div key={src} className="h-full min-w-full">
-            <img
-              src={src}
-              alt={`${alt} — ${i + 1} of ${count}`}
-              loading={i === 0 ? 'eager' : 'lazy'}
-              decoding="async"
-              draggable={false}
-              className="h-full w-full object-cover object-top"
-            />
-          </div>
-        ))}
+        {images.map((image, i) => {
+          const key = typeof image === 'string' ? image : image.name
+          return (
+            <div key={key} className="h-full min-w-full">
+              <ResponsiveImage
+                image={image}
+                alt={`${alt} — ${i + 1} of ${count}`}
+                sizes={sizes}
+                loading="lazy"
+                draggable={false}
+                className="h-full w-full object-cover object-top"
+              />
+            </div>
+          )
+        })}
       </div>
 
       {/* counter */}
@@ -115,9 +128,9 @@ export default function Carousel({ images, alt = 'Project screenshot', accent = 
 
           {/* dots */}
           <div className="absolute inset-x-0 bottom-3 flex justify-center gap-2">
-            {images.map((src, i) => (
+            {images.map((image, i) => (
               <button
-                key={src}
+                key={typeof image === 'string' ? image : image.name}
                 type="button"
                 aria-label={`Go to image ${i + 1}`}
                 aria-current={i === index}

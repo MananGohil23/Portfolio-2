@@ -1,5 +1,6 @@
 import { isPlaceholder, profile, stats } from '../data/resume'
 import PaperCard from './PaperCard'
+import ResponsiveImage from './ResponsiveImage'
 import Reveal from './Reveal'
 import Slot from './Slot'
 import Sticker from './Sticker'
@@ -93,11 +94,12 @@ export default function Hero() {
                   className="absolute inset-0 h-full w-full justify-center text-base"
                 />
               ) : (
-                <img
-                  src={profile.photo}
+                <ResponsiveImage
+                  image={profile.photo}
                   alt={`Portrait of ${profile.name}`}
+                  sizes="(max-width: 420px) calc(100vw - 2rem), 384px"
                   loading="eager"
-                  decoding="async"
+                  fetchPriority="high"
                   className="h-full w-full object-cover object-top"
                 />
               )}

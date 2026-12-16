@@ -48,13 +48,17 @@ Portfolio/
 ├─ package.json               # scripts + deps
 ├─ WALKTHROUGH.md             # this file
 ├─ public/                    # static assets served at "/" (NOT bundled/hashed)
-│  ├─ MananGohil.jpg          #   portrait (1000x1250, 4:5)
+│  ├─ images/                 #   optimized responsive AVIF + WebP variants
+│  │  ├─ MananGohil-{480,768,1000}.{avif,webp}
+│  │  ├─ edudash{1..6}-{640,1024,1600}.{avif,webp}
+│  │  ├─ sugar{1..4}-{640,1024,1600}.{avif,webp}
+│  │  └─ express{1..2}-{640,1024,1600}.{avif,webp}
 │  ├─ Manan_Gohil_Resume.pdf  #   downloadable résumé
-│  ├─ favicon.svg
-│  ├─ edudash1..4.png         #   project screenshots (carousels)
-│  ├─ sugar1..4.png
-│  └─ express1..2.png
-├─ _originals/               # source assets kept out of the build (full-res portrait)
+│  └─ favicon.svg
+├─ _originals/               # source assets kept out of the build
+│  ├─ MananGohil-original.jpeg
+│  ├─ MananGohil-1000.jpg
+│  └─ screenshots/           #   original full-res PNG screenshots
 └─ src/
    ├─ main.jsx                # React entry -> renders <App/> in StrictMode
    ├─ App.jsx                 # page composition (order of sections)
@@ -70,6 +74,7 @@ Portfolio/
       ├─ SectionHeading.jsx    # shared section title block
       ├─ Marquee.jsx          # full-bleed scrolling torn-paper band
       ├─ Carousel.jsx         # project image carousel
+      ├─ ResponsiveImage.jsx  # AVIF/WebP <picture> with srcset + lazy loading
       ├─ Nav.jsx              # fixed top nav + mobile menu
       ├─ Hero.jsx             # landing section
       ├─ About.jsx            # bio + education
@@ -81,7 +86,7 @@ Portfolio/
       └─ Footer.jsx           # footer note + links
 ```
 
-> **`public/` vs imports:** everything in `public/` is copied verbatim to the site root and referenced by URL string (e.g. `'/MananGohil.jpg'`). It is **not** hashed or optimised by Vite, and it **is** shipped even if unused — keep it lean.
+> **`public/` vs imports:** everything in `public/` is copied verbatim to the site root and referenced by URL string (e.g. `'/images/edudash1-1024.avif'`). It is **not** hashed or optimised by Vite, and it **is** shipped even if unused — keep it lean. Original unoptimized images live in `_originals/` instead of `public/`.
 
 ---
 
@@ -142,15 +147,26 @@ Currently every field is filled, so no slots render, but the mechanism remains f
 > **Why lookup objects instead of string interpolation?** Tailwind scans source code for *complete* class names. Building `bg-${accent}` at runtime produces classes Tailwind can't see, so they get purged. Always list full class strings in a map.
 
 ### `images` (per project)
-An array of URL strings. In `Projects.jsx` it is defensively normalised:
+An array of image descriptors created by the local `shot(name, width = 1917, height = 1078)` helper:
+
+```js
+shot('edudash1') // -> { name: 'edudash1', width: 1917, height: 1078, widths: [640, 1024, 1600] }
+```
+
+Each descriptor points at the matching pre-generated files in `public/images/` (`<name>-<width>.avif` and `.webp`) and is rendered through `ResponsiveImage`. Plain URL strings are still accepted. `Projects.jsx` defensively normalises the list:
 
 ```js
 const images = Array.isArray(project.images)
-  ? project.images.filter((src) => typeof src === 'string' && !src.startsWith(TODO))
+  ? project.images.filter((image) => {
+      const key = typeof image === 'string' ? image : image?.name
+      return typeof key === 'string' && !key.startsWith(TODO)
+    })
   : []
 ```
 
 If the result is empty, the project shows a `<Slot>` placeholder instead of a carousel.
+
+`profile.photo` uses the same descriptor shape, e.g. `{ name: 'MananGohil', width: 1000, height: 1250, widths: [480, 768, 1000] }`.
 
 ---
 
@@ -284,6 +300,15 @@ Props: `items`, `tilt` (deg), `tone` (`ink|coral`), `className`.
 
 > **Two bugs fixed here, don't reintroduce them:** (1) never combine Tailwind `-translate-x-1/2` with an inline `transform: translateX(-50%)` — in Tailwind v4 translate uses the separate `translate` property, so both apply and the band shifts 100% instead of 50%; (2) never use `overflow-hidden` on the wrapper — transforms don't add layout height, so it clips the tilted band's corners and the strip looks broken.
 
+### `ResponsiveImage.jsx`
+Art-directed `<picture>` wrapper used by `Hero` and `Carousel`. Takes an image descriptor (or a plain URL string) and renders:
+
+- `<source type="image/avif">` and `<source type="image/webp">` with `srcset` for every width in `image.widths`.
+- A WebP `<img>` fallback with matching `srcset`, intrinsic `width`/`height` (reserves layout space, avoids CLS), `loading` (default `lazy`), `decoding="async"` and optional `fetchPriority`.
+- A `sizes` hint chosen by the caller so the browser downloads the smallest variant that fits the slot.
+
+The hero portrait opts into `loading="eager"` + `fetchPriority="high"` and is additionally preloaded in `index.html` (`rel="preload"`, `imagesrcset`, `imagesizes`) so the LCP image starts fetching before React mounts.
+
 ### `Carousel.jsx`
 Project image carousel, styled to match the paper theme.
 
@@ -291,8 +316,8 @@ Project image carousel, styled to match the paper theme.
 - **Controls:** prev/next "stamp" buttons, diamond dot indicators, and an `n / count` counter sticker.
 - **Interaction:** autoplay (default 5000ms, disabled when there's only one image), paused on hover/focus; pointer drag swipes; left/right arrow keys work; the region is keyboard-focusable.
 - **Accessibility:** `role="region"`, `aria-roledescription="carousel"`, `aria-label`, per-image alt text, labelled buttons, `aria-current` on the active dot.
-- First image loads `eager`, the rest `lazy`; images are `draggable={false}` so drag-swipe doesn't ghost-drag.
-- Props: `images`, `alt`, `accent`, `autoplay`, `interval`.
+- Slides render through `ResponsiveImage` with `loading="lazy"`, a `sizes` hint matching the project card, and `draggable={false}` so drag-swipe doesn't ghost-drag. Browsers only fetch slides near the viewport.
+- Props: `images`, `alt`, `accent`, `autoplay`, `interval`, `sizes`.
 
 ---
 
@@ -304,7 +329,7 @@ Order of sections is defined in `App.jsx`, not in each component.
 Fixed header over a paper strip (`.paper .torn-flat`). Adds a shadow/pacity shift after scrolling `>24px` (passive scroll listener, cleaned up on unmount). Shows the `MG` logo as a plain `.stamp` (no torn filter, so the letters stay crisp), desktop links from `nav`, a Résumé download button (or Slot if the file is `TODO`), and a mobile `≡` toggle. The mobile menu is a `PaperCard` rather than a filtered panel, so the link text isn't warped.
 
 ### `Hero.jsx`
-Landing section. Background doodles (`DoodleSplash`, `DoodleStar`) float/drift; the name is huge `font-display` with a `Scribble` underline; `stats` render as rotated stickers. The portrait uses `profile.photo` inside a `PaperCard` polaroid; if `photo` is a placeholder it shows a `<Slot>`.
+Landing section. Background doodles (`DoodleSplash`, `DoodleStar`) float/drift; the name is huge `font-display` with a `Scribble` underline; `stats` render as rotated stickers. The portrait uses `profile.photo` inside a `PaperCard` polaroid via `ResponsiveImage` (eager, high fetch priority); if `photo` is a placeholder it shows a `<Slot>`.
 
 ### `About.jsx`
 Bio paragraphs from `profile.bio` on a large torn sheet, plus location/class/availability stickers and an education list from `education`. A decorative `DoodleStar` sits at the top-left; the bio text is `relative z-10` so it renders **above** the star (the star peeks out from behind the text).
@@ -377,10 +402,10 @@ When adding interactive elements, follow these patterns (real `<button>`, labels
 
 **Add a project**
 1. Append an object to `projects` (copy an existing one; keep a unique `id`).
-2. Set `images: ['/your1.png', '/your2.png']` after dropping the files in `public/`.
+2. Save the original screenshots in `_originals/screenshots/`, then generate WebP + AVIF variants in `public/images/` at widths `640`, `1024`, `1600` using the naming `<name>-<width>.<ext>`. Reference them with `shot('your1', width, height)` in `images: [...]` (a plain URL string also works, at the cost of no responsive variants).
 3. Pick an `accent` key.
 
-**Swap the portrait** → replace `public/MananGohil.jpg` (keep it ~4:5, e.g. 1000×1250) or point `profile.photo` elsewhere.
+**Swap the portrait** → keep originals in `_originals/`, generate `public/images/MananGohil-{480,768,1000}.{avif,webp}` (~4:5, e.g. 1000×1250), update `profile.photo.widths` if the widths change, and update the preload `<link>` in `index.html`.
 
 **Update the résumé** → replace `public/Manan_Gohil_Resume.pdf` (or change `profile.resumeFile`).
 
@@ -408,7 +433,8 @@ When adding interactive elements, follow these patterns (real `<button>`, labels
 
 ## 14. Performance notes
 
-- The portrait was originally 7.6 MB; the shipped `public/MananGohil.jpg` is an optimised 0.28–0.54 MB. The untouched original is kept in `_originals/` (outside `public/`, so it is **not** shipped).
-- Everything under `public/` ships as-is — compress new images before adding them. Project screenshots are the biggest assets.
-- No runtime dependencies beyond React; total JS is ~250 kB raw / ~78 kB gzip, mostly React itself.
+- The portrait was originally 7.6 MB. It now ships as AVIF + WebP at 480/768/1000w (the 480w AVIF is ~64 KB, 768w AVIF ~159 KB), with the original kept in `_originals/` outside `public/` so it isn't shipped. The hero preloads the AVIF `srcset` in `index.html` and requests it with high priority.
+- Project screenshots are pre-generated as AVIF + WebP at 640/1024/1600w and served with `srcset`/`sizes`; carousel slides are lazy-loaded so off-screen projects and slides aren't fetched up front. All optimised variants total ~3.2 MB, and a typical visit downloads only one variant per visible slide (most are 6–35 KB).
+- Everything under `public/` ships as-is — optimize new images into `public/images/` before adding them; keep unoptimized originals in `_originals/`.
+- No runtime dependencies beyond React; total JS is ~270 kB raw / ~84 kB gzip, mostly React itself.
 - Animations use `transform`/`opacity` only (compositor-friendly). `will-change` is set on reveal elements.
