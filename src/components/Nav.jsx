@@ -35,7 +35,7 @@ export default function Nav() {
           <span className="stamp grid h-11 w-11 place-items-center bg-coral font-display text-lg text-paper transition-transform group-hover:-rotate-6">
             {profile.initials}
           </span>
-          <span className="hidden font-display text-xl tracking-wide uppercase sm:block">
+          <span className="hidden font-display text-xl tracking-wide uppercase lg:block">
             {profile.name}
           </span>
         </a>

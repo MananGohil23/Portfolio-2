@@ -18,7 +18,7 @@ export default function Skills() {
     <section id="skills" className="relative px-4 py-20 sm:px-6">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
-          index="04 — Toolbox"
+          index="05 — Toolbox"
           title="Skills & tools"
           kicker="The stack I reach for when an idea needs building."
           accent="plum"

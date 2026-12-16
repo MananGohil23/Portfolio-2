@@ -75,6 +75,7 @@ Portfolio/
       ├─ About.jsx            # bio + education
       ├─ Projects.jsx         # project collage w/ carousels
       ├─ Experience.jsx       # hand-drawn timeline
+      ├─ Achievements.jsx     # award cards (Pixel Paranoia Runner Up)
       ├─ Skills.jsx           # skill group cards
       ├─ Contact.jsx          # CTA + social links
       └─ Footer.jsx           # footer note + links
@@ -129,6 +130,7 @@ Currently every field is filled, so no slots render, but the mechanism remains f
 | `stats` | `[{ label, value }]` | Hero (CGPA / Graduating / JEE) |
 | `projects` | `[{ id, title, subtitle, context, accent, year, images[], live, repo, tags[], points[] }]` | Projects → Carousel |
 | `experience` | `[{ role, org, period, accent, points[] }]` | Experience |
+| `achievements` | `[{ id, title, award, event, organizer, period, accent, summary, highlights[] }]` | Achievements |
 | `education` | `[{ degree, school, period, detail }]` | About |
 | `skillGroups` | `[{ label, accent, items[] }]` | Skills |
 | `marqueeSkills` | `string[]` | App (top marquee) |
@@ -313,6 +315,9 @@ Maps `projects` to `ProjectCard`. Each card alternates tilt/tape side (`index % 
 ### `Experience.jsx`
 Vertical timeline. A dashed spine runs down the centre on desktop; each entry alternates left/right (`index % 2`) with a rotated diamond node coloured by `accent`, and on the left column the bullets mirror to right-aligned.
 
+### `Achievements.jsx`
+Maps `achievements` to taped `PaperCard`s. Each card pairs a rotated torn-paper award badge (mustard sheet with dark lettering for contrast in both themes) with the achievement title, event, organizer/period stickers, summary and highlighted bullets. The badge keeps its torn filter on a background layer so the award text stays crisp.
+
 ### `Skills.jsx`
 Maps `skillGroups` to `PaperCard`s; each group has an accent bar, a `DoodleSquiggle`, and a wrap of `<Sticker>` items.
 
@@ -338,7 +343,7 @@ Paper footer with the name in `font-hand`, a short note, quick links, and a dyna
     <Marquee items={marqueeSkills}    tilt={-1.6} tone="ink"   />
     <About/>
     <Marquee items={[…taglines…]}     tilt={1.4}  tone="coral" />
-    <Projects/><Experience/><Skills/><Contact/>
+    <Projects/><Experience/><Achievements/><Skills/><Contact/>
   </main>
   <Footer/>
 </div>
@@ -379,7 +384,7 @@ When adding interactive elements, follow these patterns (real `<button>`, labels
 
 **Update the résumé** → replace `public/Manan_Gohil_Resume.pdf` (or change `profile.resumeFile`).
 
-**Add a skill / experience / education entry** → append to the matching array; `accent` is optional but should be one of the five keys.
+**Add a skill / experience / achievement / education entry** → append to the matching array; `accent` is optional but should be one of the five keys.
 
 **Recolour the site** → change the `--color-*` tokens in `src/index.css` (`@theme`).
 

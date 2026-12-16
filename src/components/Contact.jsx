@@ -12,7 +12,7 @@ export default function Contact() {
     <section id="contact" className="relative px-4 py-20 sm:px-6">
       <div className="mx-auto max-w-4xl">
         <SectionHeading
-          index="05 — Contact"
+          index="06 — Contact"
           title="Let’s build something"
           kicker="Have an idea, an internship, or just want to say hi?"
           accent="coral"

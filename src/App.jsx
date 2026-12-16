@@ -1,4 +1,5 @@
 import About from './components/About'
+import Achievements from './components/Achievements'
 import Contact from './components/Contact'
 import Cursor from './components/Cursor'
 import Experience from './components/Experience'
@@ -41,6 +42,7 @@ export default function App() {
 
         <Projects />
         <Experience />
+        <Achievements />
         <Skills />
         <Contact />
       </main>

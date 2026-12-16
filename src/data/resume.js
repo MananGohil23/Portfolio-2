@@ -138,6 +138,24 @@ export const experience = [
   },
 ]
 
+export const achievements = [
+  {
+    id: 'pixel-paranoia',
+    title: 'Pixel Paranoia',
+    award: 'Runner Up',
+    event: '6-Hour UI/UX Hackathon',
+    organizer: 'DJCSI · DJSCE',
+    period: '2026',
+    accent: 'mustard',
+    summary:
+      'Placed Runner Up at DJCSI’s Pixel Paranoia, a six-hour UI/UX hackathon, turning a problem statement into a polished, user-centred design against the clock.',
+    highlights: [
+      'Took a product idea from concept to a complete UI/UX prototype in a six-hour sprint.',
+      'Presented the final design to the judges and finished Runner Up at DJSCE, Mumbai.',
+    ],
+  },
+]
+
 export const education = [
   {
     degree: 'B.Tech. Computer Science (Data Science)',
@@ -190,6 +208,7 @@ export const nav = [
   { label: 'About', href: '#about' },
   { label: 'Work', href: '#work' },
   { label: 'Experience', href: '#experience' },
+  { label: 'Achievements', href: '#achievements' },
   { label: 'Skills', href: '#skills' },
   { label: 'Contact', href: '#contact' },
 ]
