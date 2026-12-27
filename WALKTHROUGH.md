@@ -50,7 +50,7 @@ Portfolio/
 ├─ public/                    # static assets served at "/" (NOT bundled/hashed)
 │  ├─ images/                 #   optimized responsive AVIF + WebP variants
 │  │  ├─ MananGohil-{480,768,1000}.{avif,webp}
-│  │  ├─ edudash{1..6}-{640,1024,1600}.{avif,webp}
+│  │  ├─ edudash{1..7}-{640,1024,1600}.{avif,webp}
 │  │  ├─ sugar{1..4}-{640,1024,1600}.{avif,webp}
 │  │  └─ express{1..2}-{640,1024,1600}.{avif,webp}
 │  ├─ Manan_Gohil_Resume.pdf  #   downloadable résumé
@@ -434,7 +434,7 @@ When adding interactive elements, follow these patterns (real `<button>`, labels
 ## 14. Performance notes
 
 - The portrait was originally 7.6 MB. It now ships as AVIF + WebP at 480/768/1000w (the 480w AVIF is ~64 KB, 768w AVIF ~159 KB), with the original kept in `_originals/` outside `public/` so it isn't shipped. The hero preloads the AVIF `srcset` in `index.html` and requests it with high priority.
-- Project screenshots are pre-generated as AVIF + WebP at 640/1024/1600w and served with `srcset`/`sizes`; carousel slides are lazy-loaded so off-screen projects and slides aren't fetched up front. All optimised variants total ~3.2 MB, and a typical visit downloads only one variant per visible slide (most are 6–35 KB).
+- Project screenshots are pre-generated as AVIF + WebP at 640/1024/1600w and served with `srcset`/`sizes`; carousel slides are lazy-loaded so off-screen projects and slides aren't fetched up front. All optimised variants total ~3.4 MB, and a typical visit downloads only one variant per visible slide (most are 6–100 KB).
 - Everything under `public/` ships as-is — optimize new images into `public/images/` before adding them; keep unoptimized originals in `_originals/`.
 - No runtime dependencies beyond React; total JS is ~270 kB raw / ~84 kB gzip, mostly React itself.
 - Animations use `transform`/`opacity` only (compositor-friendly). `will-change` is set on reveal elements.
